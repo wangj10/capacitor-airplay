@@ -9,6 +9,10 @@ export class AirPlayWeb extends WebPlugin implements AirPlayPlugin {
     throw new Error(WEB_UNAVAILABLE_ERROR);
   }
 
+  async hide(): Promise<void> {
+    // Nothing to hide on web.
+  }
+
   async isAvailable(): Promise<{ available: boolean }> {
     return { available: false };
   }

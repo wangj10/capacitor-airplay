@@ -16,6 +16,16 @@
         "slug": "show"
       },
       {
+        "name": "hide",
+        "signature": "() => Promise<void>",
+        "parameters": [],
+        "returns": "Promise<void>",
+        "tags": [],
+        "docs": "Dismisses the native AirPlay route picker overlay if present.",
+        "complexTypes": [],
+        "slug": "hide"
+      },
+      {
         "name": "isAvailable",
         "signature": "() => Promise<{ available: boolean; }>",
         "parameters": [],

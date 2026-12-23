@@ -11,6 +11,9 @@ class AirPlayWeb extends core.WebPlugin {
     async show() {
         throw new Error(WEB_UNAVAILABLE_ERROR);
     }
+    async hide() {
+        // Nothing to hide on web.
+    }
     async isAvailable() {
         return { available: false };
     }

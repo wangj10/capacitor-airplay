@@ -7,6 +7,7 @@ public class AirPlayPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "AirPlay"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "show", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "hide", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "isAvailable", returnType: CAPPluginReturnPromise)
     ]
 
@@ -35,5 +36,10 @@ public class AirPlayPlugin: CAPPlugin, CAPBridgedPlugin {
         } else {
             DispatchQueue.main.async(execute: resolveAvailability)
         }
+    }
+
+    @objc func hide(_ call: CAPPluginCall) {
+        implementation.hide()
+        call.resolve()
     }
 }

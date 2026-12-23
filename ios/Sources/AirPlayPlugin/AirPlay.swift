@@ -47,6 +47,16 @@ public enum AirPlayError: LocalizedError, Equatable {
         return viewController.view.window != nil
     }
 
+    public func hide() {
+        if Thread.isMainThread {
+            cleanup()
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                self?.cleanup()
+            }
+        }
+    }
+
     public func show(from viewController: UIViewController?, completion: @escaping (Result<Void, AirPlayError>) -> Void) {
         let presentPicker = {
             guard let viewController else {
@@ -66,25 +76,31 @@ public enum AirPlayError: LocalizedError, Equatable {
                 return
             }
 
-            let routePickerView = AVRoutePickerView(frame: CGRect(x: -1000, y: -1000, width: 1, height: 1))
-            routePickerView.alpha = 0.01
-            routePickerView.tintColor = .clear
-            routePickerView.activeTintColor = .clear
+            // Present the route picker as a visible, centered overlay button.
+            // Triggering the private internal button via sendActions stopped
+            // opening the route sheet on recent iOS versions, and the public
+            // API has no programmatic presentation, so the reliable path is a
+            // user-visible AVRoutePickerView that the user taps directly.
+            let side: CGFloat = 220
+            let containerFrame = viewController.view.bounds
+            let routePickerView = AVRoutePickerView(
+                frame: CGRect(
+                    x: containerFrame.midX - side / 2,
+                    y: containerFrame.midY - side / 2,
+                    width: side,
+                    height: side
+                )
+            )
+            routePickerView.backgroundColor = UIColor.black.withAlphaComponent(0.75)
+            routePickerView.layer.cornerRadius = 16
+            routePickerView.tintColor = .white
+            routePickerView.activeTintColor = .systemBlue
             routePickerView.prioritizesVideoDevices = false
+            routePickerView.autoresizingMask = [.flexibleLeftMargin, .flexibleRightMargin, .flexibleTopMargin, .flexibleBottomMargin]
 
             viewController.view.addSubview(routePickerView)
-            routePickerView.setNeedsLayout()
-            routePickerView.layoutIfNeeded()
-
-            guard let routePickerButton = self.findRoutePickerControl(in: routePickerView) else {
-                routePickerView.removeFromSuperview()
-                completion(.failure(.pickerButtonUnavailable))
-                return
-            }
-
             self.activeRoutePickerView = routePickerView
-            routePickerButton.sendActions(for: .touchUpInside)
-            self.scheduleCleanup()
+
             completion(.success(()))
         }
 
