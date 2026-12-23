@@ -13,7 +13,7 @@
     "ios/Sources",
     "ios/Tests",
     "Package.swift",
-    "CapacitorAirplay.podspec",
+    "CapnativeCapacitorAirplay.podspec",
     "CHANGELOG.md"
   ],
   "author": "Mario Shtika",

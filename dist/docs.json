@@ -1,0 +1,35 @@
+{
+  "api": {
+    "name": "AirPlayPlugin",
+    "slug": "airplayplugin",
+    "docs": "",
+    "tags": [],
+    "methods": [
+      {
+        "name": "show",
+        "signature": "() => Promise<void>",
+        "parameters": [],
+        "returns": "Promise<void>",
+        "tags": [],
+        "docs": "Opens Apple's native AirPlay route picker on iOS.",
+        "complexTypes": [],
+        "slug": "show"
+      },
+      {
+        "name": "isAvailable",
+        "signature": "() => Promise<{ available: boolean; }>",
+        "parameters": [],
+        "returns": "Promise<{ available: boolean; }>",
+        "tags": [],
+        "docs": "Returns whether the native AirPlay route picker can be opened on the current platform.",
+        "complexTypes": [],
+        "slug": "isavailable"
+      }
+    ],
+    "properties": []
+  },
+  "interfaces": [],
+  "enums": [],
+  "typeAliases": [],
+  "pluginConfigs": []
+}
