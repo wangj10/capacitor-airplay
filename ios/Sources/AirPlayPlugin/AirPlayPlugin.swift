@@ -14,11 +14,30 @@ public class AirPlayPlugin: CAPPlugin, CAPBridgedPlugin {
     private let implementation = AirPlay()
 
     @objc func show(_ call: CAPPluginCall) {
-        implementation.show(from: bridge?.viewController) { result in
+        // Detailed diagnostics: surface WHY the picker cannot present, not just
+        // that it failed (bridge viewController nil, view not in a window yet,
+        // or a previous overlay still active). All paths print to Xcode console.
+        guard let viewController = bridge?.viewController else {
+            print("[AirPlayPlugin] show FAILED: bridge.viewController is nil — Capacitor bridge did not attach a host view controller (cold start?)")
+            call.reject("AirPlay picker could not be presented: no bridge view controller.")
+            return
+        }
+
+        _ = viewController.view
+
+        guard viewController.view.window != nil else {
+            print("[AirPlayPlugin] show FAILED: bridge view controller's view is not attached to a window yet — isViewLoaded=\(viewController.isViewLoaded), scene=\(viewController.view.window?.windowScene?.activationState.rawValue ?? -1) (0=unattached 1=foregroundActive 2=foregroundInactive 3=background)")
+            call.reject("AirPlay picker could not be presented: host view is not in a window yet.")
+            return
+        }
+
+        implementation.show(from: viewController) { result in
             switch result {
             case .success:
+                print("[AirPlayPlugin] show OK: route picker overlay added to \(type(of: viewController)) view (window: \(viewController.view.window != nil))")
                 call.resolve()
             case .failure(let error):
+                print("[AirPlayPlugin] show FAILED: \(error.localizedDescription)")
                 call.reject(error.localizedDescription)
             }
         }
