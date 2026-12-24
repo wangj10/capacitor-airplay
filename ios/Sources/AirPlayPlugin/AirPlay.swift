@@ -66,6 +66,14 @@ public enum AirPlayError: LocalizedError, Equatable {
 
             _ = viewController.view
 
+            // Cold-start tolerance: the host view may not be attached to a
+            // window yet when JS fires show() right after launch. Poll the
+            // main run loop briefly instead of failing the whole entry.
+            let deadline = Date().addingTimeInterval(1.5)
+            while viewController.view.window == nil && Date() < deadline {
+                RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+            }
+
             guard viewController.view.window != nil else {
                 completion(.failure(.presentationUnavailable))
                 return
